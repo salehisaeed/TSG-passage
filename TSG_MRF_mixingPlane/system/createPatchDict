@@ -1,0 +1,146 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      createPatchDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// blockMesh does not order the faces of cyclic patches. The periodic sides are
+// therefore plain patches (*_raw) at first, and become cyclic patches here
+
+pointSync       false;
+
+patches
+(
+    {
+        name            STR_PER1;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  STR_PER2;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (STR_PER1_raw);
+    }
+
+    {
+        name            STR_PER2;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  STR_PER1;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (STR_PER2_raw);
+    }
+
+    {
+        name            GV_PER1;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  GV_PER2;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (GV_PER1_raw);
+    }
+
+    {
+        name            GV_PER2;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  GV_PER1;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (GV_PER2_raw);
+    }
+
+    {
+        name            RU_PER1;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  RU_PER2;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (RU_PER1_raw);
+    }
+
+    {
+        name            RU_PER2;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  RU_PER1;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (RU_PER2_raw);
+    }
+
+    {
+        name            DT_PER1;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  DT_PER2;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (DT_PER1_raw);
+    }
+
+    {
+        name            DT_PER2;
+        patchInfo
+        {
+            type            cyclic;
+            neighbourPatch  DT_PER1;
+            transform       rotational;
+            rotationAxis    (0 0 1);
+            rotationCentre  (0 0 0);
+            matchTolerance  1e-3;
+        }
+        constructFrom   patches;
+        patches         (DT_PER2_raw);
+    }
+);
+
+
+// ************************************************************************* //

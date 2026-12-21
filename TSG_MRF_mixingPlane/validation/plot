@@ -1,0 +1,85 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+#------------------------------------------------------------------------------
+
+plot()
+{
+    # Use the processor directories after a parallel run
+    unset parallel
+    [ -d ../processor0 ] && parallel=-processor
+
+    time=$(foamListTimes -case .. $parallel -latestTime)
+
+    gnuplot<<PLT
+    set terminal pngcairo font "helvetica,20" size 1000, 1000
+    set encoding utf8
+    set style line 1 lt 1 linecolor rgb "blue" linewidth 1.5
+    set style line 2 lt 1 linecolor rgb "red" linewidth 1.5
+    set style line 11 pt 7 linecolor rgb "blue"
+    set style line 12 pt 7 linecolor rgb "red"
+    set angles degrees
+    set grid
+    set key bottom center
+    set xlabel "S*"
+    set ylabel "U/U_{ref}"
+
+    # Throat radius and mean velocity in the throat (30 l/s)
+    R = 0.05
+    Uref = 0.03/(pi*R**2)
+
+    samples = "../postProcessing/surveyAxes/$time/"
+
+    # Meridional velocity, normal to a survey axis with the inclination a.
+    # The radial direction is reversed (s = -1) in front of the machine axis
+    Um(Ur, Uz, s) = (cos(a)*Uz - s*sin(a)*Ur)/Uref
+
+    # Survey axis W0
+    a = -25
+    file = samples."W0_U.xy"
+    data = "exptData/W0.dat"
+    set output "W0.png"
+    set title "Swirl generator - Survey axis W0"
+    plot [][-1.5:2] \
+        file u (\$1/R):(Um(\$2,\$4,-1)) t "Meridional" w l ls 1, \
+        file u (\$1/R):(-\$3/Uref) t "Tangential" w l ls 2, \
+        data u 1:2 t "Meridional, experiment" w p ls 11, \
+        data u 1:4 t "Tangential, experiment" w p ls 12
+
+    # Survey axes W1 and W2, both halves
+    a = 8.5
+    array start[2] = [0.05326, 0.06597]
+    do for [i=1:2] {
+        axis = sprintf("W%d", i)
+        file1 = samples.axis."a_U.xy"
+        file2 = samples.axis."b_U.xy"
+        data = "exptData/".axis.".dat"
+        s0 = start[i]/cos(a)
+        set output axis.".png"
+        set title "Swirl generator - Survey axis ".axis
+        plot [][-1.5:2] \
+            file1 u (\$1/R):(Um(\$2,\$4,-1)) t "Meridional" w l ls 1, \
+            file2 u ((\$1+s0)/R):(Um(\$2,\$4,1)) notitle w l ls 1, \
+            file1 u (\$1/R):(-\$3/Uref) t "Tangential" w l ls 2, \
+            file2 u ((\$1+s0)/R):(\$3/Uref) notitle w l ls 2, \
+            data u 1:2 t "Meridional, experiment" w p ls 11, \
+            data u 1:4 t "Tangential, experiment" w p ls 12
+    }
+PLT
+}
+
+
+#------------------------------------------------------------------------------
+
+# Require gnuplot
+command -v gnuplot >/dev/null || {
+    echo "FOAM FATAL ERROR: gnuplot not found - skipping graph creation" 1>&2
+    exit 1
+}
+
+
+#------------------------------------------------------------------------------
+
+plot
+
+
+#------------------------------------------------------------------------------

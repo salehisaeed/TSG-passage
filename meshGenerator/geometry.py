@@ -6,6 +6,7 @@ Each blade row (strut, guide vane, runner) has two functions:
   side(f, sign, s)   points (z, theta) on the blade, from the leading edge (s = 0) to the
                      trailing edge (s = 1). sign = +1 or -1 picks the side of the blade.
 """
+import gzip
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from scipy.optimize import brentq
 
 from config import Z_GUIDEVANE_RUNNER
 
-DATA = Path(__file__).parent.parent / "data"
+DATA = Path(__file__).parent / "data"
 
 R_HUB, R_SHROUD = 45.0, 75.0
 R_OUTLET = 80.0
@@ -244,25 +245,38 @@ def growth_rate(length, first, n):
     return q
 
 
-def write_stl(path, z, r, sector):
-    """Surface of revolution as STL, a little wider than the sector (radians)."""
+def write_obj(path, z, r, sector):
+    """Surface of revolution as compressed OBJ, a little wider than the sector (radians)."""
+    z, r = simplify(np.column_stack([z, r])).T
     half = sector / 2 * 1.05
     theta = np.linspace(-half, half, int(np.ceil(np.degrees(2 * half))) + 1)
-    z = np.repeat(z[:, None], len(theta), axis=1)
-    points = np.stack([r[:, None] * np.cos(theta), r[:, None] * np.sin(theta), z], axis=-1)
+    n = len(theta)
 
-    a, b, c, d = points[:-1, :-1], points[1:, :-1], points[1:, 1:], points[:-1, 1:]
-    triangles = np.concatenate([np.stack(t, axis=-2).reshape(-1, 3, 3) for t in ((a, b, c), (a, c, d))])
-    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
-    area = np.linalg.norm(normals, axis=1)
-    keep = area > 1e-9
-    triangles, normals = triangles[keep], normals[keep] / area[keep, None]
+    lines = [f"v {ri * np.cos(t):.5f} {ri * np.sin(t):.5f} {zi:.5f}" for zi, ri in zip(z, r) for t in theta]
+    for i in range(len(z) - 1):
+        for j in range(n - 1):
+            a = i * n + j + 1  # OBJ counts from 1
+            b, c, d = a + n, a + n + 1, a + 1
+            if r[i + 1] > 0:
+                lines.append(f"f {a} {b} {c}")
+            if r[i] > 0:
+                lines.append(f"f {a} {c} {d}")
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = np.zeros(len(triangles), dtype=[("normal", "<f4", 3), ("points", "<f4", (3, 3)), ("unused", "<u2")])
-    data["normal"], data["points"] = normals, triangles
-    with open(path, "wb") as file:
-        file.write(b"surface of revolution".ljust(80) + np.uint32(len(data)).tobytes() + data.tobytes())
+    text = "\n".join(["# Surface of revolution [mm]", "o " + path.name.split(".")[0], *lines]) + "\n"
+    path.write_bytes(gzip.compress(text.encode(), mtime=0))
+
+
+def simplify(points, tolerance=0.001):
+    """Drop the points of a curve that are closer than the tolerance (mm) to a straight line."""
+    start, end = points[0], points[-1]
+    along = (end - start) / np.linalg.norm(end - start)
+    offset = points - start
+    distance = np.abs(offset[:, 0] * along[1] - offset[:, 1] * along[0])
+    i = int(np.argmax(distance))
+    if distance[i] < tolerance:
+        return np.array([start, end])
+    return np.vstack([simplify(points[: i + 1], tolerance)[:-1], simplify(points[i:], tolerance)])
 
 
 def cylinder(radius):
@@ -270,5 +284,5 @@ def cylinder(radius):
     return ["type searchableCylinder", "point1 (0 0 -1000)", "point2 (0 0 1000)", f"radius {radius}"]
 
 
-def stl(name):
-    return ["type triSurfaceMesh", f'file "{name}.stl"']
+def surface(name):
+    return ["type triSurfaceMesh", f'file "{name}.obj"']

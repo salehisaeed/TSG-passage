@@ -43,7 +43,7 @@ strut = dict(
     grading_core=0.7,  # around the axis
     # radius of the block on the axis: at the periodic sides, in front of the strut
     core_radius=(4.5, 5.6),
-    # block layout (see scripts/layout.py)
+    # block layout (see layout.py)
     front_length=0.09,  # part of the blade that belongs to the front blocks
     front_stiffness=30,  # how firmly that length is kept
     clustering=1.3,  # smaller blocks towards the leading and trailing edges

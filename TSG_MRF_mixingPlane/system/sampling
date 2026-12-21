@@ -1,0 +1,123 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      sampling;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Velocity on the LDV survey axes. W1 and W2 cross the machine axis. With only
+// one passage, the two halves of these axes (a and b) are both at x > 0
+surveyAxes
+{
+    type            sets;
+    libs            (sampling);
+
+    executeControl  writeTime;
+    writeControl    writeTime;
+
+    interpolationScheme cellPoint;
+    setFormat       raw;
+
+    fields          (U);
+
+    sets
+    {
+        W0
+        {
+            type        uniform;
+            axis        distance;
+            start       (0.06023 0 0.08658);
+            end         (0.03169 0 0.07327);
+            nPoints     60;
+        }
+
+        W1a
+        {
+            type        uniform;
+            axis        distance;
+            start       (0.05326 0 0.15473);
+            end         (0.0001 0 0.16268);
+            nPoints     100;
+        }
+
+        W1b
+        {
+            type        uniform;
+            axis        distance;
+            start       (0.0001 0 0.16271);
+            end         (0.05674 0 0.17118);
+            nPoints     100;
+        }
+
+        W2a
+        {
+            type        uniform;
+            axis        distance;
+            start       (0.06597 0 0.23959);
+            end         (0.0001 0 0.24947);
+            nPoints     100;
+        }
+
+        W2b
+        {
+            type        uniform;
+            axis        distance;
+            start       (0.0001 0 0.24950);
+            end         (0.06595 0 0.25938);
+            nPoints     100;
+        }
+    }
+}
+
+
+// Wall pressure in the draft tube, levels MG0 to MG3
+wallPressure
+{
+    type            probes;
+    libs            (sampling);
+
+    writeControl    timeStep;
+    writeInterval   10;
+
+    interpolationScheme cell;
+
+    fields          (p);
+
+    probeLocations
+    (
+        (0.0494 0 0.120811)
+        (0.0562 0 0.171995)
+        (0.0635 0 0.221610)
+        (0.0708 0 0.271226)
+    );
+}
+
+
+inletPressure
+{
+    type            surfaceFieldValue;
+    libs            (fieldFunctionObjects);
+
+    writeControl    timeStep;
+    writeInterval   1;
+    writeFields     false;
+    log             false;
+
+    regionType      patch;
+    name            STR_INLET;
+    operation       areaAverage;
+
+    fields          (p);
+}
+
+
+// ************************************************************************* //

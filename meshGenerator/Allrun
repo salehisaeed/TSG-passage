@@ -1,0 +1,18 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+#------------------------------------------------------------------------------
+# Write the blockMeshDict files and surfaces of the tutorial case.
+# Needs Python 3 with the packages in requirements.txt, see README.md
+#------------------------------------------------------------------------------
+
+# One thread: the result is then the same on every run, and it is faster
+export OMP_NUM_THREADS=1
+
+tutorial=../TSG_MRF_mixingPlane
+
+python3 make_dict.py strut "$tutorial" || exit 1
+python3 make_dict.py guidevane "$tutorial"/guideVane || exit 1
+python3 make_dict.py runner "$tutorial"/runner || exit 1
+python3 make_dict.py drafttube "$tutorial"/draftTube || exit 1
+
+#------------------------------------------------------------------------------

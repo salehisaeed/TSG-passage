@@ -1,3 +1,15 @@
+# Python
 .venv/
-cases/
 __pycache__/
+
+# Files written by the tutorial, removed by its Allclean
+TSG_MRF_mixingPlane/0/
+TSG_MRF_mixingPlane/[1-9]*/
+TSG_MRF_mixingPlane/processor*/
+TSG_MRF_mixingPlane/postProcessing/
+TSG_MRF_mixingPlane/constant/polyMesh/
+TSG_MRF_mixingPlane/constant/cellToRegion/
+TSG_MRF_mixingPlane/*/constant/polyMesh/
+TSG_MRF_mixingPlane/**/log.*
+TSG_MRF_mixingPlane/validation/*.png
+*.foam

@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Face zones for the mixingPlane patches
+actions
+(
+    {
+        name    STR_OUTLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   STR_OUTLET;
+    }
+    {
+        name    STR_OUTLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet STR_OUTLETFaces;
+    }
+
+    {
+        name    GV_INLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   GV_INLET;
+    }
+    {
+        name    GV_INLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet GV_INLETFaces;
+    }
+
+    {
+        name    GV_OUTLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   GV_OUTLET;
+    }
+    {
+        name    GV_OUTLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet GV_OUTLETFaces;
+    }
+
+    {
+        name    RU_INLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   RU_INLET;
+    }
+    {
+        name    RU_INLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet RU_INLETFaces;
+    }
+
+    {
+        name    RU_OUTLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   RU_OUTLET;
+    }
+    {
+        name    RU_OUTLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet RU_OUTLETFaces;
+    }
+
+    {
+        name    DT_INLETFaces;
+        type    faceSet;
+        action  new;
+        source  patchToFace;
+        patch   DT_INLET;
+    }
+    {
+        name    DT_INLETZone;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet DT_INLETFaces;
+    }
+);
+
+
+// ************************************************************************* //

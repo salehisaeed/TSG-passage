@@ -65,7 +65,7 @@ def make_block(low, high, i, count, grading):
 
 def build():
     mesh = cb.Mesh()
-    mesh.add_geometry({"hubSurface": geo.stl("hubSurface"), "wallSurface": geo.stl("wallSurface")})
+    mesh.add_geometry({"hubSurface": geo.surface("hubSurface"), "wallSurface": geo.surface("wallSurface")})
 
     count = cells(settings["cells_radial"])
     first_cell = settings["first_cell"] * settings["cells_radial"] / count  # smaller if refined
@@ -98,6 +98,6 @@ def build():
 def write_surfaces(folder):
     start = geo.Z_RUNNER_DRAFTTUBE
     z = np.r_[30.0, np.linspace(start, geo.Z_HUB_END, 800)]
-    geo.write_stl(folder / "hubSurface.stl", z, geo.drafttube_hub(np.maximum(z, start)), 2 * HALF_SECTOR)
+    geo.write_obj(folder / "hubSurface.obj.gz", z, geo.drafttube_hub(np.maximum(z, start)), 2 * HALF_SECTOR)
     z = np.r_[30.0, np.linspace(start, geo.Z_CONE_END, 1500), geo.Z_OUTLET + 5]
-    geo.write_stl(folder / "wallSurface.stl", z, geo.drafttube_wall(np.maximum(z, start)), 2 * HALF_SECTOR)
+    geo.write_obj(folder / "wallSurface.obj.gz", z, geo.drafttube_wall(np.maximum(z, start)), 2 * HALF_SECTOR)

@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 1.69765);
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    STR_INLET
+    {
+        type            fixedValue;
+        value           $internalField;
+    }
+
+    DT_OUTLET
+    {
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           $internalField;
+    }
+
+    wall
+    {
+        type            noSlip;
+    }
+
+    "(STR_OUTLET|GV_INLET|GV_OUTLET|RU_INLET|RU_OUTLET|DT_INLET)"
+    {
+        type            mixingPlane;
+        value           $internalField;
+    }
+}
+
+
+// ************************************************************************* //

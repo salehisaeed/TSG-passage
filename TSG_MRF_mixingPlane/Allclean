@@ -1,0 +1,16 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/CleanFunctions      # Tutorial clean functions
+#------------------------------------------------------------------------------
+
+( cd guideVane && cleanCase && rm -rf constant )
+( cd runner && cleanCase && rm -rf constant )
+( cd draftTube && cleanCase )
+
+cleanCase0
+
+rm -rf constant/cellToRegion
+
+rm -f validation/*.png
+
+#------------------------------------------------------------------------------

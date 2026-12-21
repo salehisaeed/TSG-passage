@@ -1,0 +1,114 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      changeDictionaryDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+boundary
+{
+    STR_OUTLET
+    {
+        type            mixingPlane;
+        neighbourPatch  GV_INLET;
+        zone            STR_OUTLETZone;
+        coordinateSystem
+        {
+            type            cylindrical;
+            origin          (0 0 0);
+            axis            (0 0 1);
+            direction       (1 0 0);
+        }
+        ribbonPatch
+        {
+            sweepAxis       Theta;
+            stackAxis       R;
+            discretization  followPatchDiscretization;
+            followPatchDiscretizationParams
+            {
+                follow          bothPatches;
+            }
+        }
+    }
+
+    GV_INLET
+    {
+        type            mixingPlane;
+        neighbourPatch  STR_OUTLET;
+        zone            GV_INLETZone;
+    }
+
+    GV_OUTLET
+    {
+        type            mixingPlane;
+        neighbourPatch  RU_INLET;
+        zone            GV_OUTLETZone;
+        coordinateSystem
+        {
+            type            cylindrical;
+            origin          (0 0 0);
+            axis            (0 0 1);
+            direction       (1 0 0);
+        }
+        ribbonPatch
+        {
+            sweepAxis       Theta;
+            stackAxis       R;
+            discretization  followPatchDiscretization;
+            followPatchDiscretizationParams
+            {
+                follow          bothPatches;
+            }
+        }
+    }
+
+    RU_INLET
+    {
+        type            mixingPlane;
+        neighbourPatch  GV_OUTLET;
+        zone            RU_INLETZone;
+    }
+
+    RU_OUTLET
+    {
+        type            mixingPlane;
+        neighbourPatch  DT_INLET;
+        zone            RU_OUTLETZone;
+        coordinateSystem
+        {
+            type            cylindrical;
+            origin          (0 0 0);
+            axis            (0 0 1);
+            direction       (1 0 0);
+        }
+        ribbonPatch
+        {
+            sweepAxis       Theta;
+            stackAxis       R;
+            discretization  followPatchDiscretization;
+            followPatchDiscretizationParams
+            {
+                follow          bothPatches;
+            }
+        }
+    }
+
+    DT_INLET
+    {
+        type            mixingPlane;
+        neighbourPatch  RU_OUTLET;
+        zone            DT_INLETZone;
+    }
+}
+
+
+// ************************************************************************* //

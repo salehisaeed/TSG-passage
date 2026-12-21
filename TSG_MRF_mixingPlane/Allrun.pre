@@ -1,0 +1,32 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+# Create the mesh of each part, the strut is in this directory
+runApplication blockMesh
+
+( cd guideVane && runApplication blockMesh )
+( cd runner && runApplication blockMesh )
+( cd draftTube && runApplication blockMesh )
+
+runApplication -s guideVane mergeMeshes . guideVane -overwrite
+runApplication -s runner mergeMeshes . runner -overwrite
+runApplication -s draftTube mergeMeshes . draftTube -overwrite
+
+# Create the periodic patches
+runApplication createPatch -overwrite
+
+# Create the face zones for the mixingPlane patches
+runApplication topoSet
+
+# Set the mixingPlane patches
+runApplication changeDictionary -constant -noZero
+
+runApplication renumberMesh -overwrite -noZero
+
+runApplication checkMesh -constant
+
+restore0Dir
+
+#------------------------------------------------------------------------------

@@ -61,12 +61,12 @@ class StrutPassage(Passage):
     # -------------------------------------------------------- hub surface
 
     def surfaces(self):
-        return {"shroudSurface": geo.cylinder(geo.R_SHROUD), "hubSurface": geo.stl("hubSurface")}
+        return {"shroudSurface": geo.cylinder(geo.R_SHROUD), "hubSurface": geo.surface("hubSurface")}
 
     def write_surfaces(self, folder):
         z = np.r_[np.linspace(geo.Z_NOSE, geo.Z_STRUT_GUIDEVANE, 1200), -130.0]
         r = np.clip(geo.ogive(np.minimum(z, geo.Z_STRUT_GUIDEVANE)), 0, geo.R_HUB)
-        geo.write_stl(folder / "hubSurface.stl", z, r, sector=np.pi / 2)
+        geo.write_obj(folder / "hubSurface.obj.gz", z, r, sector=np.pi / 2)
 
     # -------------------------------------------------------- inlet pipe
 

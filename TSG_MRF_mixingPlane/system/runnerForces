@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2612                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      runnerForces;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Forces on one of the ten runner blades, and its part of the hub
+runnerForces
+{
+    type            forces;
+    libs            (forces);
+
+    writeControl    timeStep;
+    writeInterval   1;
+    log             false;
+
+    patches         (RU_BLADE RU_HUB);
+    rho             rhoInf;
+    rhoInf          998;
+    CofR            (0 0 0);
+}
+
+
+// ************************************************************************* //
