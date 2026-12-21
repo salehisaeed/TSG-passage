@@ -10,6 +10,19 @@ connected by mixing planes, and the Python scripts that make its block-structure
 
 ![Mesh](meshGenerator/overview.png)
 
+## Results
+
+Velocity in the draft tube cone on the survey axes W0, W1 and W2, compared with LDV measurements.
+*RANS, mixing plane* is this case (k-ω SST, iteration 2000). *URANS, full* is a 360° simulation of
+the whole swirl generator (k-ω SST-SAS, time-averaged). The velocities are divided by the mean velocity in the
+throat, U<sub>t</sub> = 3.82 m/s.
+
+![Velocity profiles](doc/velocityProfiles.png)
+
+The mixing-plane case agrees well with the measurements at W0. Further down the cone (W1, W2) the
+steady single-passage simulation over-predicts the central stagnant region, while the full URANS
+follows the measurements closely.
+
 ## Reference
 
 The swirl generator was developed at Politehnica University of Timișoara. The OpenFOAM case is
