@@ -20,8 +20,8 @@ throat, U<sub>t</sub> = 3.82 m/s.
 ![Velocity profiles](doc/velocityProfiles.png)
 
 The mixing-plane case agrees well with the measurements at W0. Further down the cone (W1, W2) the
-steady single-passage simulation over-predicts the central stagnant region, while the full URANS
-follows the measurements closely.
+steady single-passage simulation predicts a much stronger reverse flow near the axis and too little
+swirl, while the full URANS follows the measurements closely.
 
 ## Reference
 
