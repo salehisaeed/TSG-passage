@@ -86,6 +86,17 @@ The prefixes are `STR`, `GV`, `RU` and `DT`. The cell zones are `STRUT`, `GUIDEV
 - The axial positions of the parts are the same as in the published OpenFOAM mesh. Published
   drawings of the test rig suggest smaller gaps between the struts, guide vanes and runner.
 
+## Reference
+
+The swirl generator was developed at Politehnica University of Timișoara. The OpenFOAM case is
+described in:
+
+Petit, O., Bosioc, A. I., Nilsson, H., Muntean, S., Susan-Resiga, R. F. (2011). Unsteady Simulations of
+the Flow in a Swirl Generator, Using OpenFOAM. *International Journal of Fluid Machinery and Systems*,
+4(1), 199-208. https://doi.org/10.5293/IJFMS.2011.4.1.199
+
 ## Licence
 
-MIT, see `LICENSE`.
+Copyright (C) 2026 Saeed Salehi
+
+GNU General Public License, version 3 or later, the same as OpenFOAM. See `LICENSE`.
