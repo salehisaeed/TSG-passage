@@ -1,0 +1,78 @@
+#!/bin/bash
+# Build and check the meshes. Load OpenFOAM first.
+#
+#   ./Allmesh             all four parts, and the merged mesh
+#   ./Allmesh runner      only the parts you name
+
+cd "${0%/*}" || exit 1
+command -v blockMesh > /dev/null || { echo "Load OpenFOAM first"; exit 1; }
+[ -x .venv/bin/python ] || { echo "Install the Python packages first, see README.md"; exit 1; }
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+
+# run <log file> <command>: stop if the command fails
+run() {
+    local log=$1
+    shift
+    "$@" > "$log" 2>&1 || { echo "FAILED: $1, see $log"; exit 1; }
+}
+
+show_checks() {
+    grep -E '^ +cells:|non-orthogonality Max|Max skewness|\*\*\*|Mesh OK|Failed' "$1"
+}
+
+make_part() {
+    local name=$1 prefix
+    case $name in
+        strut)     prefix=STR ;;
+        guidevane) prefix=GV ;;
+        runner)    prefix=RU ;;
+        drafttube) prefix=DT ;;
+        *)         echo "Unknown part: $name"; exit 1 ;;
+    esac
+
+    rm -rf "cases/$name"
+    mkdir -p "cases/$name/constant"
+    cp -r system "cases/$name/system"
+    sed -i "s/PREFIX/$prefix/g" "cases/$name/system/createPatchDict"
+    touch "cases/$name/$name.foam"
+
+    run "cases/$name/log.make_dict" .venv/bin/python scripts/make_dict.py "$name" "cases/$name"
+    run "cases/$name/log.blockMesh" blockMesh -case "cases/$name"
+    run "cases/$name/log.createPatch" createPatch -overwrite -case "cases/$name"
+    run "cases/$name/log.checkMesh" checkMesh -allGeometry -allTopology -case "cases/$name"
+    run "cases/$name/log.check_mesh" .venv/bin/python scripts/check_mesh.py "$name" "cases/$name"
+
+    echo "== $name"
+    show_checks "cases/$name/log.checkMesh"
+    cat "cases/$name/log.check_mesh"
+}
+
+# Put the four parts in one mesh. They are not connected to each other.
+merge_parts() {
+    rm -rf cases/merged
+    mkdir -p cases/merged/constant
+    cp -r system cases/merged/system
+    rm cases/merged/system/createPatchDict
+    cp -r cases/strut/constant/polyMesh cases/merged/constant/
+    touch cases/merged/merged.foam
+    for name in guidevane runner drafttube; do
+        run "cases/merged/log.merge_$name" mergeMeshes -overwrite cases/merged "cases/$name"
+    done
+    run cases/merged/log.checkMesh checkMesh -case cases/merged
+
+    echo "== merged"
+    show_checks cases/merged/log.checkMesh
+}
+
+parts=${*:-strut guidevane runner drafttube}
+jobs=()
+for name in $parts; do
+    make_part "$name" &
+    jobs+=($!)
+done
+for job in "${jobs[@]}"; do
+    wait "$job" || failed=yes
+done
+[ -z "$failed" ] || exit 1
+
+[ $# -gt 0 ] || merge_parts
