@@ -11,59 +11,94 @@ plot()
     time=$(foamListTimes -case .. $parallel -latestTime)
 
     gnuplot<<PLT
-    set terminal pngcairo font "helvetica,20" size 1000, 1000
+    set terminal pngcairo enhanced font "Latin Modern Roman,13" size 1400, 900
     set encoding utf8
-    set style line 1 lt 1 linecolor rgb "blue" linewidth 1.5
-    set style line 2 lt 1 linecolor rgb "red" linewidth 1.5
-    set style line 11 pt 7 linecolor rgb "blue"
-    set style line 12 pt 7 linecolor rgb "red"
+    set output "velocityProfiles.png"
+
+    set style line 1 lt 1 dt 2 linecolor rgb "#ec4a1c" linewidth 2.5
+    set style line 2 pt 6 ps 1.2 linecolor rgb "#1a1a1a" linewidth 1.2
+    set style line 3 lt 1 linecolor rgb "#e0e0e0" linewidth 1
+    set grid xtics ytics ls 3
+    set border lw 1.2
+    set tics nomirror out
+    set mxtics 2
+    set mytics 2
     set angles degrees
-    set grid
-    set key bottom center
-    set xlabel "S*"
-    set ylabel "U/U_{ref}"
 
     # Throat radius and mean velocity in the throat (30 l/s)
     R = 0.05
-    Uref = 0.03/(pi*R**2)
+    Ut = 0.03/(pi*R**2)
 
     samples = "../postProcessing/surveyAxes/$time/"
 
     # Meridional velocity, normal to a survey axis with the inclination a.
     # The radial direction is reversed (s = -1) in front of the machine axis
-    Um(Ur, Uz, s) = (cos(a)*Uz - s*sin(a)*Ur)/Uref
+    Um(Ur, Uz, s) = (cos(a)*Uz - s*sin(a)*Ur)/Ut
 
-    # Survey axis W0
-    a = -25
-    file = samples."W0_U.xy"
-    data = "exptData/W0.dat"
-    set output "W0.png"
-    set title "Swirl generator - Survey axis W0"
-    plot [][-1.5:2] \
-        file u (\$1/R):(Um(\$2,\$4,-1)) t "Meridional" w l ls 1, \
-        file u (\$1/R):(-\$3/Uref) t "Tangential" w l ls 2, \
-        data u 1:2 t "Meridional, experiment" w p ls 11, \
-        data u 1:4 t "Tangential, experiment" w p ls 12
+    array inclination[3] = [-25, 8.5, 8.5]
+    array start[3] = [0, 0.05326, 0.06597]
 
-    # Survey axes W1 and W2, both halves
-    a = 8.5
-    array start[2] = [0.05326, 0.06597]
-    do for [i=1:2] {
-        axis = sprintf("W%d", i)
-        file1 = samples.axis."a_U.xy"
-        file2 = samples.axis."b_U.xy"
-        data = "exptData/".axis.".dat"
-        s0 = start[i]/cos(a)
-        set output axis.".png"
-        set title "Swirl generator - Survey axis ".axis
-        plot [][-1.5:2] \
-            file1 u (\$1/R):(Um(\$2,\$4,-1)) t "Meridional" w l ls 1, \
-            file2 u ((\$1+s0)/R):(Um(\$2,\$4,1)) notitle w l ls 1, \
-            file1 u (\$1/R):(-\$3/Uref) t "Tangential" w l ls 2, \
-            file2 u ((\$1+s0)/R):(\$3/Uref) notitle w l ls 2, \
-            data u 1:2 t "Meridional, experiment" w p ls 11, \
-            data u 1:4 t "Tangential, experiment" w p ls 12
+    set multiplot layout 2, 3 margins 0.07, 0.99, 0.09, 0.93 spacing 0.035, 0.07
+    set xtics 0.25
+
+    do for [row=1:2] {
+        do for [i=0:2] {
+            axis = sprintf("W%d", i)
+            a = inclination[i+1]
+            s0 = start[i+1]/cos(a)
+            data = "exptData/".axis.".dat"
+            file1 = (i == 0) ? samples."W0_U.xy" : samples.axis."a_U.xy"
+            file2 = samples.axis."b_U.xy"
+
+            # Lengths of the survey axis in the simulation and the experiment
+            set autoscale xy
+            stats file1 u 1 nooutput
+            smax = STATS_max
+            if (i > 0) {
+                stats file2 u (\$1 + s0) nooutput
+                smax = STATS_max
+            }
+            stats data u 1 nooutput
+            emax = STATS_max
+            step = int(STATS_records/34) + 1
+
+            set xrange [0:1]
+            set title (row == 1) ? sprintf("{/:Italic W}_%d", i) : "" \
+                tc rgb "#5b3a8e" font ",15"
+            set format x (row == 2) ? "%g" : ""
+            set xlabel (row == 2) ? "{/:Italic s}/{/:Italic s}_{max}" : ""
+            set format y (i == 0) ? "%g" : ""
+            if (row == 1) {
+                set yrange [-0.6:1.6]
+                set ylabel (i == 0) ? "{/:Italic U}_m/{/:Italic U}_t" : ""
+                column = 2
+            } else {
+                set yrange [-1.3:1.1]
+                set ylabel (i == 0) ? \
+                    "{/:Italic U}_{/Symbol q}/{/:Italic U}_t" : ""
+                column = 4
+            }
+            if (row == 1 && i == 0) { set key bottom left reverse Left }
+
+            if (i == 0) {
+                plot \
+                    data every step u (\$1/emax):column \
+                        t "Experiment" w p ls 2, \
+                    file1 u (\$1/smax):(row == 1 ? Um(\$2,\$4,-1) : -\$3/Ut) \
+                        t "RANS, mixing plane" w l ls 1
+            } else {
+                plot \
+                    data every step u (\$1/emax):column notitle w p ls 2, \
+                    file1 u (\$1/smax):(row == 1 ? Um(\$2,\$4,-1) : -\$3/Ut) \
+                        notitle w l ls 1, \
+                    file2 u ((\$1 + s0)/smax): \
+                        (row == 1 ? Um(\$2,\$4,1) : \$3/Ut) \
+                        notitle w l ls 1
+            }
+            unset key
+        }
     }
+    unset multiplot
 PLT
 }
 

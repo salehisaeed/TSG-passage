@@ -38,9 +38,9 @@ reconstructed. Open it as a decomposed case in ParaView.
 ## Validation
 
 `validation/plot` compares the velocity in the draft tube cone with LDV
-measurements on the survey axes W0, W1 and W2. The velocity is divided by the
-mean velocity in the throat (radius 0.05 m), and `S*` is the distance from the
-wall divided by the throat radius.
+measurements on the survey axes W0, W1 and W2, in
+`validation/velocityProfiles.png`. The velocity is divided by the mean velocity
+in the throat (radius 0.05 m), and `s` is the distance along a survey axis.
 
 ## References
 
