@@ -18,6 +18,7 @@ plot()
     set style line 1 lt 1 dt 2 linecolor rgb "#ec4a1c" linewidth 2.5
     set style line 2 pt 6 ps 1.2 linecolor rgb "#1a1a1a" linewidth 1.2
     set style line 3 lt 1 linecolor rgb "#e0e0e0" linewidth 1
+    set style line 4 lt 1 linecolor rgb "#0868d8" linewidth 2.5
     set grid xtics ytics ls 3
     set border lw 1.2
     set tics nomirror out
@@ -47,10 +48,12 @@ plot()
             a = inclination[i+1]
             s0 = start[i+1]/cos(a)
             data = "exptData/".axis.".dat"
+            urans = "uransData/".axis.".dat"
             file1 = (i == 0) ? samples."W0_U.xy" : samples.axis."a_U.xy"
             file2 = samples.axis."b_U.xy"
 
-            # Lengths of the survey axis in the simulation and the experiment
+            # Lengths of the survey axis in the simulation, the experiment
+            # and the URANS
             set autoscale xy
             stats file1 u 1 nooutput
             smax = STATS_max
@@ -61,6 +64,8 @@ plot()
             stats data u 1 nooutput
             emax = STATS_max
             step = int(STATS_records/34) + 1
+            stats urans u 1 nooutput
+            umax = STATS_max
 
             set xrange [0:1]
             set title (row == 1) ? sprintf("{/:Italic W}_%d", i) : "" \
@@ -72,11 +77,13 @@ plot()
                 set yrange [-0.6:1.6]
                 set ylabel (i == 0) ? "{/:Italic U}_m/{/:Italic U}_t" : ""
                 column = 2
+                uransColumn = 2
             } else {
                 set yrange [-1.3:1.1]
                 set ylabel (i == 0) ? \
                     "{/:Italic U}_{/Symbol q}/{/:Italic U}_t" : ""
                 column = 4
+                uransColumn = 3
             }
             if (row == 1 && i == 0) { set key bottom left reverse Left }
 
@@ -84,11 +91,13 @@ plot()
                 plot \
                     data every step u (\$1/emax):column \
                         t "Experiment" w p ls 2, \
+                    urans u (\$1/umax):uransColumn t "URANS, full" w l ls 4, \
                     file1 u (\$1/smax):(row == 1 ? Um(\$2,\$4,-1) : -\$3/Ut) \
                         t "RANS, mixing plane" w l ls 1
             } else {
                 plot \
                     data every step u (\$1/emax):column notitle w p ls 2, \
+                    urans u (\$1/umax):uransColumn notitle w l ls 4, \
                     file1 u (\$1/smax):(row == 1 ? Um(\$2,\$4,-1) : -\$3/Ut) \
                         notitle w l ls 1, \
                     file2 u ((\$1 + s0)/smax): \
