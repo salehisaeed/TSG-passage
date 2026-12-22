@@ -11,19 +11,21 @@ plot()
     time=$(foamListTimes -case .. $parallel -latestTime)
 
     gnuplot<<PLT
-    set terminal pngcairo enhanced font "Latin Modern Roman,13" size 1400, 900
+    set terminal pngcairo enhanced font "Latin Modern Roman,19" \
+        size 1540, 1342
     set encoding utf8
+    set minussign
     set output "velocityProfiles.png"
 
-    set style line 1 lt 1 dt 2 linecolor rgb "#ec4a1c" linewidth 2.5
-    set style line 2 pt 6 ps 1.2 linecolor rgb "#1a1a1a" linewidth 1.2
-    set style line 3 lt 1 linecolor rgb "#e0e0e0" linewidth 1
-    set style line 4 lt 1 linecolor rgb "#0868d8" linewidth 2.5
-    set grid xtics ytics ls 3
-    set border lw 1.2
-    set tics nomirror out
-    set mxtics 2
-    set mytics 2
+    ink = "#1a1a1a"
+    probe = "#5b3a8e"
+    set style line 1 lt 1 dt (14, 5) linecolor rgb "#ec4a1c" linewidth 3
+    set style line 2 pt 6 ps 1.6 linecolor rgb ink linewidth 1.6
+    set style line 3 lt 1 linecolor rgb "#e3e3e3" linewidth 1
+    set style line 4 lt 1 linecolor rgb "#0868d8" linewidth 3
+    set style line 5 lt 1 linecolor rgb "#2b2b2b" linewidth 2
+    set style line 6 lt 1 dt (8, 4) linecolor rgb probe linewidth 2.2
+    set border lw 1.3
     set angles degrees
 
     # Throat radius and mean velocity in the throat (30 l/s)
@@ -39,9 +41,98 @@ plot()
     array inclination[3] = [-25, 8.5, 8.5]
     array start[3] = [0, 0.05326, 0.06597]
 
-    set multiplot layout 2, 3 margins 0.07, 0.99, 0.09, 0.93 spacing 0.035, 0.07
+    # Ends of the survey axes in the sketch, z and r [mm]
+    array z1[3] = [86.58, 154.73, 239.59]
+    array r1[3] = [60.23, -53.26, -65.97]
+    array z2[3] = [73.27, 171.18, 259.38]
+    array r2[3] = [31.69, 56.74, 65.95]
+
+    set multiplot
+
+    # Sketch of the draft tube with the survey axes
+    set lmargin at screen 0.150
+    set rmargin at screen 0.612
+    set bmargin at screen 0.747
+    set tmargin at screen 0.990
+    set xrange [-12:425]
+    set yrange [-100:100]
+    unset border
+    unset tics
+    T = 7
+    shape = "draftTube.dat"
+    solid = "#c9d1da"
+    hatch = "#8a96a3"
+    do for [i=1:3] {
+        f = (i == 1) ? 6 : 0
+        set arrow i from z1[i], r1[i] to z2[i] - 0.06*(z2[i] - z1[i]), \
+            r2[i] - 0.06*(r2[i] - r1[i]) nohead ls 6 front
+        set arrow i+3 from z2[i] - 0.25*(z2[i] - z1[i]), \
+            r2[i] - 0.25*(r2[i] - r1[i]) to z2[i], r2[i] \
+            head filled size screen 0.012, 22 lc rgb probe lw 2.2 front
+        set label i sprintf("W_%d", i-1) at z1[i] + 2*f, \
+            r1[i] + (r1[i] > 0 ? 1 : -1)*(T + 7) \
+            center tc rgb probe font ",20" front
+    }
+    set arrow 7 from -8, 0 to 22, 0 head filled size screen 0.008, 25 \
+        lc rgb ink lw 1.5
+    set label 4 "flow" at -8, 13 left tc rgb ink font ",17"
+    set label 5 "nozzle" at 66, -20 center tc rgb "#3d4752" font ",16" \
+        front
+    set key at screen 0.71, 0.865 left center reverse Left samplen 3.2 \
+        spacing 1.5 font ",19"
+    plot \
+        shape i 0 u 1:2:(\$2 + T) w filledcurves fc rgb solid notitle, \
+        shape i 0 u 1:(-\$2):(-\$2 - T) w filledcurves fc rgb solid notitle, \
+        shape i 1 u 1:2:(-\$2) w filledcurves fc rgb solid notitle, \
+        shape i 0 u 1:2:(\$2 + T) w filledcurves fs transparent pattern 4 \
+            fc rgb hatch notitle, \
+        shape i 0 u 1:(-\$2):(-\$2 - T) w filledcurves \
+            fs transparent pattern 4 fc rgb hatch notitle, \
+        shape i 1 u 1:2:(-\$2) w filledcurves fs transparent pattern 4 \
+            fc rgb hatch notitle, \
+        shape i 0 u 1:2 w l ls 5 notitle, \
+        shape i 0 u 1:(-\$2) w l ls 5 notitle, \
+        shape i 0 u 1:(\$2 + T) w l ls 5 lw 1.2 notitle, \
+        shape i 0 u 1:(-\$2 - T) w l ls 5 lw 1.2 notitle, \
+        shape i 1 u 1:2 w l ls 5 notitle, \
+        shape i 1 u 1:(-\$2) w l ls 5 notitle, \
+        '-' w l lt 1 dt (14, 4, 3, 4) lc rgb "#6b6b6b" lw 1.3 notitle, \
+        '-' w l ls 5 notitle, \
+        '-' w p pt 7 ps 2.0 lc rgb "white" notitle, \
+        '-' w p pt 7 ps 1.4 lc rgb probe notitle, \
+        NaN t "Experiment" w p ls 2, \
+        NaN t "URANS, full" w l ls 4, \
+        NaN t "RANS, mixing plane" w l ls 1
+        -12 0
+        431 0
+        e
+        97.842 -14.99
+        97.842 14.99
+        e
+        86.58 60.23
+        154.73 -53.26
+        239.59 -65.97
+        e
+        86.58 60.23
+        154.73 -53.26
+        239.59 -65.97
+        e
+    unset arrow
+    unset label
+    unset key
+    set border 15 lw 1.3 lc rgb ink
+    set xtics in mirror offset 0, 0.3
+    set ytics in mirror offset 0.3, 0
+    set xlabel offset 0, 0.6
+    set ylabel offset 1.2, 0
+    set grid xtics ytics ls 3
+    set mxtics 5
+    set mytics 5
     set xtics 0.25
 
+    # Velocity profiles
+    array left[3] = [0.085, 0.393, 0.700]
+    array bottom[2] = [0.409, 0.071]
     do for [row=1:2] {
         do for [i=0:2] {
             axis = sprintf("W%d", i)
@@ -67,12 +158,16 @@ plot()
             stats urans u 1 nooutput
             umax = STATS_max
 
+            set lmargin at screen left[i+1]
+            set rmargin at screen left[i+1] + 0.285
+            set bmargin at screen bottom[row]
+            set tmargin at screen bottom[row] + 0.304
             set xrange [0:1]
-            set title (row == 1) ? sprintf("{/:Italic W}_%d", i) : "" \
-                tc rgb "#5b3a8e" font ",15"
+            set title (row == 1) ? sprintf("W_%d", i) : "" \
+                tc rgb probe font ",20" offset 0, -0.4
             set format x (row == 2) ? "%g" : ""
             set xlabel (row == 2) ? "{/:Italic s}/{/:Italic s}_{max}" : ""
-            set format y (i == 0) ? "%g" : ""
+            set format y (i == 0) ? "%h" : ""
             if (row == 1) {
                 set yrange [-0.6:1.6]
                 set ylabel (i == 0) ? "{/:Italic U}_m/{/:Italic U}_t" : ""
@@ -85,15 +180,13 @@ plot()
                 column = 4
                 uransColumn = 3
             }
-            if (row == 1 && i == 0) { set key bottom left reverse Left }
 
             if (i == 0) {
                 plot \
-                    data every step u (\$1/emax):column \
-                        t "Experiment" w p ls 2, \
-                    urans u (\$1/umax):uransColumn t "URANS, full" w l ls 4, \
+                    data every step u (\$1/emax):column notitle w p ls 2, \
+                    urans u (\$1/umax):uransColumn notitle w l ls 4, \
                     file1 u (\$1/smax):(row == 1 ? Um(\$2,\$4,-1) : -\$3/Ut) \
-                        t "RANS, mixing plane" w l ls 1
+                        notitle w l ls 1
             } else {
                 plot \
                     data every step u (\$1/emax):column notitle w p ls 2, \
@@ -104,7 +197,6 @@ plot()
                         (row == 1 ? Um(\$2,\$4,1) : \$3/Ut) \
                         notitle w l ls 1
             }
-            unset key
         }
     }
     unset multiplot
